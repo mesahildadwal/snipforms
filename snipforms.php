@@ -316,27 +316,15 @@ final class SnipForms {
                 $recipient = get_option( 'admin_email' );
             }
 
-            $button_bg = isset( $_POST['form_button_bg'] ) && is_string( $_POST['form_button_bg'] )
-                ? sanitize_hex_color( wp_unslash( $_POST['form_button_bg'] ) )
-                : '#635bff';
-
-            $button_text_color = isset( $_POST['form_button_text_color'] ) && is_string( $_POST['form_button_text_color'] )
-                ? sanitize_hex_color( wp_unslash( $_POST['form_button_text_color'] ) )
-                : '#ffffff';
-
-            $button_hover_bg = isset( $_POST['form_button_hover_bg'] ) && is_string( $_POST['form_button_hover_bg'] )
-                ? sanitize_hex_color( wp_unslash( $_POST['form_button_hover_bg'] ) )
-                : '#5148e5';
-
             $forms[ $form_id ] = array(
                 'id'                => $form_id,
                 'title'             => isset( $_POST['form_title'] ) ? sanitize_text_field( wp_unslash( $_POST['form_title'] ) ) : __( 'Untitled Form', 'snipforms' ),
                 'recipient'         => $recipient,
                 'fields'            => $fields,
                 'button_text'       => isset( $_POST['form_button_text'] ) ? sanitize_text_field( wp_unslash( $_POST['form_button_text'] ) ) : __( 'Send Message', 'snipforms' ),
-                'button_bg'         => $button_bg ? $button_bg : '#635bff',
-                'button_text_color' => $button_text_color ? $button_text_color : '#ffffff',
-                'button_hover_bg'   => $button_hover_bg ? $button_hover_bg : '#5148e5',
+                'button_bg'         => $this->sanitize_color( wp_unslash( $_POST['form_button_bg'] ?? '#635bff' ), '#635bff' ),
+                'button_text_color' => $this->sanitize_color( wp_unslash( $_POST['form_button_text_color'] ?? '#ffffff' ), '#ffffff' ),
+                'button_hover_bg'   => $this->sanitize_color( wp_unslash( $_POST['form_button_hover_bg'] ?? '#5148e5' ), '#5148e5' ),
                 'success_msg'       => isset( $_POST['form_success_msg'] ) ? sanitize_text_field( wp_unslash( $_POST['form_success_msg'] ) ) : __( 'Thank you! Your message has been sent.', 'snipforms' ),
             );
 
@@ -395,6 +383,32 @@ final class SnipForms {
             wp_safe_redirect( admin_url( 'admin.php?page=snipforms-logs&cleared=1' ) );
             exit;
         }
+    }
+
+    private function sanitize_color( $value, $fallback ) {
+        if ( ! is_string( $value ) ) {
+            return $fallback;
+        }
+
+        $color = sanitize_hex_color( $value );
+
+        return $color ? $color : $fallback;
+    }
+
+    /**
+     * Gets a sanitized query-string value used only for admin display.
+     *
+     * @param string $key     Query-string key.
+     * @param string $default Default value.
+     * @return string
+     */
+    private function get_admin_query_arg( $key, $default = '' ) {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only query values only control admin display; no data is changed.
+        if ( ! isset( $_GET[ $key ] ) || ! is_string( $_GET[ $key ] ) ) {
+            return $default;
+        }
+
+        return sanitize_text_field( wp_unslash( $_GET[ $key ] ) );
     }
 
     /* ---------------------------------------
