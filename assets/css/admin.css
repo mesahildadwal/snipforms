@@ -1,24 +1,94 @@
+/* =========================================
+   SnipForms – Modern Admin Field Organizer
+========================================= */
+
 #snipforms-sortable-fields {
-    max-width: 450px;
+    width: 100%;
+    max-width: 480px;
     margin: 0;
-    padding: 0;
+    padding: 4px 0;
     list-style: none;
 }
+
 .snipforms-field-item {
-    background: #fff;
-    border: 1px solid #c3c4c7;
-    padding: 10px 14px;
-    margin-bottom: 8px;
-    border-radius: 4px;
+    position: relative;
     display: flex;
     align-items: center;
-    box-shadow: 0 1px 1px rgba(0,0,0,.04);
+    min-height: 48px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+
+    color: #1e293b;
+    font-size: 13px;
+    font-weight: 500;
+
+    box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
+
     cursor: grab;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease,
+        background 0.2s ease;
 }
+
+.snipforms-field-item:hover {
+    border-color: #93c5fd;
+    background: #fbfdff;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    transform: translateY(-1px);
+}
+
 .snipforms-field-item:active {
     cursor: grabbing;
 }
+
 .snipforms-field-item .dashicons {
-    margin-right: 10px;
-    color: #787c82;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+    margin-right: 12px;
+
+    color: #64748b;
+    background: #f1f5f9;
+    border-radius: 7px;
+
+    font-size: 16px;
+    transition: all 0.2s ease;
+}
+
+.snipforms-field-item:hover .dashicons {
+    color: #2563eb;
+    background: #eff6ff;
+}
+
+/* Keyboard focus accessibility */
+.snipforms-field-item:focus-within {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+}
+
+/* Dragging state */
+.snipforms-field-item.ui-sortable-helper {
+    background: #eff6ff;
+    border-color: #60a5fa;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.12);
+    transform: scale(1.01);
+}
+
+/* Drop placeholder */
+#snipforms-sortable-fields .ui-sortable-placeholder {
+    height: 48px;
+    margin-bottom: 10px;
+    background: #eff6ff;
+    border: 2px dashed #93c5fd;
+    border-radius: 10px;
+    visibility: visible !important;
 }
