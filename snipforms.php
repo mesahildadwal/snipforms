@@ -9,7 +9,6 @@
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: snipforms
- * Domain Path: /languages
  * Requires at least: 6.0
  * Requires PHP: 8.0
  */
@@ -37,8 +36,6 @@ final class SnipForms {
     }
 
     private function __construct() {
-        add_action( 'plugins_loaded', array( $this, 'load_textdomain' ) );
-
         add_action( 'admin_menu', array( $this, 'admin_menu' ) );
         add_action( 'admin_enqueue_scripts', array( $this, 'admin_assets' ) );
         add_action( 'wp_enqueue_scripts', array( $this, 'register_frontend_assets' ) );
@@ -56,14 +53,6 @@ final class SnipForms {
 
         add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'register_exporter' ) );
         add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'register_eraser' ) );
-    }
-
-    public function load_textdomain() {
-        load_plugin_textdomain(
-            'snipforms',
-            false,
-            dirname( plugin_basename( SNIPFORMS_FILE ) ) . '/languages'
-        );
     }
 
     /* ---------------------------------------
@@ -327,15 +316,27 @@ final class SnipForms {
                 $recipient = get_option( 'admin_email' );
             }
 
+            $button_bg = isset( $_POST['form_button_bg'] ) && is_string( $_POST['form_button_bg'] )
+                ? sanitize_hex_color( wp_unslash( $_POST['form_button_bg'] ) )
+                : '#635bff';
+
+            $button_text_color = isset( $_POST['form_button_text_color'] ) && is_string( $_POST['form_button_text_color'] )
+                ? sanitize_hex_color( wp_unslash( $_POST['form_button_text_color'] ) )
+                : '#ffffff';
+
+            $button_hover_bg = isset( $_POST['form_button_hover_bg'] ) && is_string( $_POST['form_button_hover_bg'] )
+                ? sanitize_hex_color( wp_unslash( $_POST['form_button_hover_bg'] ) )
+                : '#5148e5';
+
             $forms[ $form_id ] = array(
                 'id'                => $form_id,
                 'title'             => isset( $_POST['form_title'] ) ? sanitize_text_field( wp_unslash( $_POST['form_title'] ) ) : __( 'Untitled Form', 'snipforms' ),
                 'recipient'         => $recipient,
                 'fields'            => $fields,
                 'button_text'       => isset( $_POST['form_button_text'] ) ? sanitize_text_field( wp_unslash( $_POST['form_button_text'] ) ) : __( 'Send Message', 'snipforms' ),
-                'button_bg'         => $this->sanitize_color( $_POST['form_button_bg'] ?? '#635bff', '#635bff' ),
-                'button_text_color' => $this->sanitize_color( $_POST['form_button_text_color'] ?? '#ffffff', '#ffffff' ),
-                'button_hover_bg'   => $this->sanitize_color( $_POST['form_button_hover_bg'] ?? '#5148e5', '#5148e5' ),
+                'button_bg'         => $button_bg ? $button_bg : '#635bff',
+                'button_text_color' => $button_text_color ? $button_text_color : '#ffffff',
+                'button_hover_bg'   => $button_hover_bg ? $button_hover_bg : '#5148e5',
                 'success_msg'       => isset( $_POST['form_success_msg'] ) ? sanitize_text_field( wp_unslash( $_POST['form_success_msg'] ) ) : __( 'Thank you! Your message has been sent.', 'snipforms' ),
             );
 
@@ -396,12 +397,6 @@ final class SnipForms {
         }
     }
 
-    private function sanitize_color( $value, $fallback ) {
-        $color = sanitize_hex_color( wp_unslash( $value ) );
-
-        return $color ? $color : $fallback;
-    }
-
     /* ---------------------------------------
      * DASHBOARD
      * ------------------------------------ */
@@ -412,7 +407,7 @@ final class SnipForms {
         }
 
         $forms = $this->get_forms();
-        $action = isset( $_GET['action'] ) ? sanitize_key( wp_unslash( $_GET['action'] ) ) : 'list';
+        $action = sanitize_key( $this->get_admin_query_arg( 'action', 'list' ) );
 
         $this->admin_header( 'forms' );
 
@@ -431,11 +426,11 @@ final class SnipForms {
                 </a>
             </div>
 
-            <?php if ( isset( $_GET['saved'] ) ) : ?>
+            <?php if ( $this->get_admin_query_arg( 'saved' ) ) : ?>
                 <div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Form saved successfully.', 'snipforms' ); ?></p></div>
             <?php endif; ?>
 
-            <?php if ( isset( $_GET['deleted'] ) ) : ?>
+            <?php if ( $this->get_admin_query_arg( 'deleted' ) ) : ?>
                 <div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Form deleted successfully.', 'snipforms' ); ?></p></div>
             <?php endif; ?>
 
@@ -521,7 +516,7 @@ final class SnipForms {
      * ------------------------------------ */
 
     private function form_editor( $forms ) {
-        $form_id = isset( $_GET['form_id'] ) ? sanitize_text_field( wp_unslash( $_GET['form_id'] ) ) : '';
+        $form_id = $this->get_admin_query_arg( 'form_id' );
 
         $current = isset( $forms[ $form_id ] ) ? $forms[ $form_id ] : array(
             'id'                => '',
@@ -661,7 +656,7 @@ final class SnipForms {
             </div>
         </div>
 
-        <?php if ( isset( $_GET['saved'] ) ) : ?>
+        <?php if ( $this->get_admin_query_arg( 'saved' ) ) : ?>
             <div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'SMTP settings saved.', 'snipforms' ); ?></p></div>
         <?php endif; ?>
 
@@ -856,7 +851,7 @@ final class SnipForms {
             <?php endif; ?>
         </div>
 
-        <?php if ( isset( $_GET['cleared'] ) ) : ?>
+        <?php if ( $this->get_admin_query_arg( 'cleared' ) ) : ?>
             <div class="notice notice-success is-dismissible"><p><?php esc_html_e( 'Logs cleared.', 'snipforms' ); ?></p></div>
         <?php endif; ?>
 
@@ -1066,11 +1061,17 @@ final class SnipForms {
             ? sanitize_text_field( wp_unslash( $_POST['snipforms_subject'] ) )
             : '';
 
+        /* translators: %s: submitted form title. */
         $body  = sprintf( __( "New submission: %s\n\n", 'snipforms' ), $form['title'] );
+
+        /* translators: %s: submitter's name. */
         $body .= sprintf( __( "Name: %s\n", 'snipforms' ), $name );
+
+        /* translators: %s: submitter's email address. */
         $body .= sprintf( __( "Email: %s\n", 'snipforms' ), $email );
 
         if ( $subject ) {
+            /* translators: %s: subject entered by the submitter. */
             $body .= sprintf( __( "Subject: %s\n", 'snipforms' ), $subject );
         }
 
@@ -1099,7 +1100,11 @@ final class SnipForms {
 
         $sent = wp_mail(
             $recipient,
-            $subject ? $subject : sprintf( __( 'New Submission: %s', 'snipforms' ), $form['title'] ),
+            $subject ? $subject : sprintf(
+                /* translators: %s: submitted form title. */
+                __( 'New Submission: %s', 'snipforms' ),
+                $form['title']
+            ),
             $body,
             $headers
         );
