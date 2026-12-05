@@ -1,25 +1,62 @@
+
+/* ==========================================
+   SnipForms – Modern Frontend Form UI
+   Version 3.7.0
+========================================== */
+
 .snipforms-container {
+    --snipforms-primary: var(
+        --wp--preset--color--primary,
+        var(--ast-global-color-0,
+        var(--e-global-color-primary, #2563eb))
+    );
+
+    --snipforms-text: #172033;
+    --snipforms-muted: #64748b;
+    --snipforms-border: #dce3ed;
+    --snipforms-surface: #ffffff;
+
+    width: 100%;
     max-width: 650px;
     margin: 0 auto;
     font-family: inherit;
+    color: var(--snipforms-text);
     box-sizing: border-box;
+}
+
+.snipforms-container *,
+.snipforms-container *::before,
+.snipforms-container *::after {
+    box-sizing: border-box;
+}
+
+/* Form spacing */
+
+.snipforms-form {
+    width: 100%;
 }
 
 .snipforms-form .snipforms-field-group {
     margin-bottom: 22px;
 }
 
+/* Labels */
+
 .snipforms-form label {
     display: block;
-    margin-bottom: 8px;
-    font-weight: 600;
+    margin-bottom: 9px;
+    color: var(--snipforms-text);
     font-size: 14px;
-    color: currentColor;
+    font-weight: 600;
+    line-height: 1.5;
 }
 
 .snipforms-form label .required {
-    color: #d93838;
+    color: #dc2626;
+    margin-left: 2px;
 }
+
+/* Input fields */
 
 .snipforms-form input[type="text"],
 .snipforms-form input[type="email"],
@@ -27,89 +64,207 @@
 .snipforms-form input[type="url"],
 .snipforms-form textarea,
 .snipforms-form select {
+    display: block;
     width: 100%;
-    padding: 12px 14px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
+    min-height: 49px;
+    padding: 12px 15px;
+
+    border: 1px solid var(--snipforms-border);
+    border-radius: 9px;
+
+    background: var(--snipforms-surface);
+    color: var(--snipforms-text);
+
+    font-family: inherit;
     font-size: 15px;
-    background: #ffffff;
-    color: #1e293b;
-    box-sizing: border-box;
-    transition: all 0.2s ease-in-out;
+    font-weight: 400;
+    line-height: 1.5;
+
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.025);
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
 }
+
+.snipforms-form input::placeholder,
+.snipforms-form textarea::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+}
+
+/* Focus states */
 
 .snipforms-form input:focus,
 .snipforms-form textarea:focus,
 .snipforms-form select:focus {
-    border-color: currentColor;
     outline: none;
-    box-shadow: 0 0 0 3px rgba(34, 113, 177, 0.15);
+    border-color: var(--snipforms-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.11);
 }
 
-/* Phone with Country Code Wrapper */
+/* Textarea */
+
+.snipforms-form textarea {
+    min-height: 145px;
+    resize: vertical;
+}
+
+/* Phone field */
+
 .snipforms-phone-wrapper {
     display: flex;
-    gap: 8px;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
 }
+
 .snipforms-country-select {
-    width: 110px !important;
-    flex-shrink: 0;
+    width: 125px !important;
+    min-width: 110px;
+    flex: 0 0 125px;
     cursor: pointer;
 }
 
-/* Modern Full-Width Submit Button matching theme colors */
+.snipforms-phone-wrapper input[type="tel"] {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Submit button */
+
 .snipforms-submit-group {
-    margin-top: 28px;
+    margin-top: 30px;
 }
 
 .snipforms-submit-btn {
-    display: block;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     width: 100%;
-    background-color: var(--wp--preset--color--primary, var(--ast-global-color-0, var(--e-global-color-primary, #2563eb)));
-    color: #ffffff;
-    border: none;
+    min-height: 52px;
     padding: 14px 24px;
-    font-size: 16px;
-    font-weight: 600;
-    border-radius: 6px;
-    cursor: pointer;
+
+    border: 0;
+    border-radius: 9px;
+
+    background: var(--snipforms-primary);
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
     text-align: center;
-    transition: opacity 0.2s, transform 0.1s;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+
+    cursor: pointer;
+
+    box-shadow: 0 4px 10px rgba(37, 99, 235, 0.16);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        opacity 0.2s ease,
+        filter 0.2s ease;
 }
 
 .snipforms-submit-btn:hover {
-    opacity: 0.92;
+    filter: brightness(0.94);
+    box-shadow: 0 7px 16px rgba(37, 99, 235, 0.2);
+    transform: translateY(-1px);
 }
 
 .snipforms-submit-btn:active {
-    transform: scale(0.99);
+    transform: translateY(0);
+}
+
+.snipforms-submit-btn:focus-visible {
+    outline: 3px solid rgba(37, 99, 235, 0.25);
+    outline-offset: 3px;
 }
 
 .snipforms-submit-btn:disabled {
-    opacity: 0.7;
+    opacity: 0.65;
     cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
 }
 
-/* Response Alerts */
+/* Response messages */
+
 .snipforms-response {
-    padding: 14px 18px;
-    margin-bottom: 22px;
-    border-radius: 6px;
-    font-size: 14px;
     display: none;
+    padding: 15px 18px;
+    margin-bottom: 22px;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    font-size: 14px;
+    line-height: 1.6;
 }
 
 .snipforms-response.snipforms-success {
     display: block;
     background: #ecfdf5;
-    color: #065f46;
-    border: 1px solid #a7f3d0;
+    color: #047857;
+    border-color: #a7f3d0;
 }
 
 .snipforms-response.snipforms-error {
     display: block;
     background: #fef2f2;
-    color: #991b1b;
-    border: 1px solid #fecaca;
+    color: #b91c1c;
+    border-color: #fecaca;
+}
+
+/* Validation */
+
+.snipforms-form input:invalid:not(:placeholder-shown),
+.snipforms-form textarea:invalid:not(:placeholder-shown) {
+    border-color: #ef4444;
+}
+
+/* Responsive layout */
+
+@media (max-width: 600px) {
+    .snipforms-form .snipforms-field-group {
+        margin-bottom: 18px;
+    }
+
+    .snipforms-form input[type="text"],
+    .snipforms-form input[type="email"],
+    .snipforms-form input[type="tel"],
+    .snipforms-form input[type="url"],
+    .snipforms-form textarea,
+    .snipforms-form select {
+        min-height: 47px;
+        padding: 11px 13px;
+        font-size: 14px;
+    }
+
+    .snipforms-country-select {
+        width: 105px !important;
+        min-width: 95px;
+        flex-basis: 105px;
+    }
+
+    .snipforms-submit-btn {
+        min-height: 49px;
+    }
+}
+
+@media (max-width: 380px) {
+    .snipforms-phone-wrapper {
+        gap: 7px;
+    }
+
+    .snipforms-country-select {
+        width: 92px !important;
+        min-width: 85px;
+        flex-basis: 92px;
+    }
 }
