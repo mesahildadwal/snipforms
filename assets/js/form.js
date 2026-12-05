@@ -1,51 +1,107 @@
-document.addEventListener('DOMContentLoaded', function () {
-    const forms = document.querySelectorAll('.snipforms-form');
-    if (!forms.length) return;
+(function () {
+    'use strict';
 
-    forms.forEach(form => {
-        const responseBox = form.querySelector('.snipforms-response');
-        const submitBtn = form.querySelector('.snipforms-submit-btn');
-        const btnText = submitBtn.querySelector('.btn-text');
-        const btnSpinner = submitBtn.querySelector('.btn-spinner');
+    document.addEventListener('DOMContentLoaded', function () {
 
-        form.addEventListener('submit', function (e) {
-            e.preventDefault();
+        var forms = document.querySelectorAll('.snipforms-form');
 
-            responseBox.className = 'snipforms-response';
-            responseBox.textContent = '';
-            submitBtn.disabled = true;
-            btnText.style.display = 'none';
-            btnSpinner.style.display = 'inline-block';
+        forms.forEach(function (form) {
 
-            const formData = new FormData(form);
-            formData.append('action', 'snipforms_submit');
+            form.addEventListener('submit', function (event) {
+                event.preventDefault();
 
-            fetch(snipformsData.ajaxUrl, {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(result => {
-                submitBtn.disabled = false;
-                btnText.style.display = 'inline-block';
-                btnSpinner.style.display = 'none';
+                var button = form.querySelector('.snipforms-submit-btn');
+                var responseBox = form.querySelector('.snipforms-response');
+                var buttonLabel = form.querySelector('.snipforms-button-label');
 
-                if (result.success) {
-                    responseBox.classList.add('snipforms-success');
-                    responseBox.textContent = result.data.message;
-                    form.reset();
-                } else {
-                    responseBox.classList.add('snipforms-error');
-                    responseBox.textContent = result.data.message || 'An error occurred.';
+                if (!button || !responseBox || button.disabled) {
+                    return;
                 }
-            })
-            .catch(error => {
-                submitBtn.disabled = false;
-                btnText.style.display = 'inline-block';
-                btnSpinner.style.display = 'none';
-                responseBox.classList.add('snipforms-error');
-                responseBox.textContent = 'Connection error. Please try again.';
+
+                if (typeof SnipFormsData === 'undefined' || !SnipFormsData.ajaxUrl) {
+                    showMessage('Form configuration error. Please refresh the page.', 'error');
+                    return;
+                }
+
+                var originalText = buttonLabel
+                    ? buttonLabel.textContent
+                    : button.textContent;
+
+                var formData = new FormData(form);
+                formData.append('action', 'snipforms_submit');
+
+                button.disabled = true;
+                button.classList.add('is-loading');
+                button.setAttribute('aria-busy', 'true');
+
+                if (buttonLabel) {
+                    buttonLabel.textContent = SnipFormsData.messages.sending;
+                } else {
+                    button.textContent = SnipFormsData.messages.sending;
+                }
+
+                responseBox.className = 'snipforms-response';
+                responseBox.textContent = '';
+
+                fetch(SnipFormsData.ajaxUrl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    body: formData
+                })
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error('Request failed');
+                        }
+
+                        return response.json();
+                    })
+                    .then(function (result) {
+
+                        if (result.success) {
+                            showMessage(
+                                result.data && result.data.message
+                                    ? result.data.message
+                                    : 'Your message has been sent successfully.',
+                                'success'
+                            );
+
+                            form.reset();
+
+                        } else {
+                            showMessage(
+                                result.data && result.data.message
+                                    ? result.data.message
+                                    : SnipFormsData.messages.error,
+                                'error'
+                            );
+                        }
+                    })
+                    .catch(function () {
+                        showMessage(
+                            'Unable to submit your form. Please try again.',
+                            'error'
+                        );
+                    })
+                    .finally(function () {
+                        button.disabled = false;
+                        button.classList.remove('is-loading');
+                        button.removeAttribute('aria-busy');
+
+                        if (buttonLabel) {
+                            buttonLabel.textContent = originalText;
+                        } else {
+                            button.textContent = originalText;
+                        }
+                    });
+
+                function showMessage(message, type) {
+                    responseBox.className = 'snipforms-response snipforms-' + type;
+                    responseBox.textContent = message;
+                }
             });
+
         });
+
     });
-});
+
+})();
