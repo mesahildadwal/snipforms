@@ -1,0 +1,115 @@
+.snipforms-container {
+    max-width: 650px;
+    margin: 0 auto;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.snipforms-form .snipforms-field-group {
+    margin-bottom: 22px;
+}
+
+.snipforms-form label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    color: currentColor;
+}
+
+.snipforms-form label .required {
+    color: #d93838;
+}
+
+.snipforms-form input[type="text"],
+.snipforms-form input[type="email"],
+.snipforms-form input[type="tel"],
+.snipforms-form input[type="url"],
+.snipforms-form textarea,
+.snipforms-form select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 15px;
+    background: #ffffff;
+    color: #1e293b;
+    box-sizing: border-box;
+    transition: all 0.2s ease-in-out;
+}
+
+.snipforms-form input:focus,
+.snipforms-form textarea:focus,
+.snipforms-form select:focus {
+    border-color: currentColor;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(34, 113, 177, 0.15);
+}
+
+/* Phone with Country Code Wrapper */
+.snipforms-phone-wrapper {
+    display: flex;
+    gap: 8px;
+}
+.snipforms-country-select {
+    width: 110px !important;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+/* Modern Full-Width Submit Button matching theme colors */
+.snipforms-submit-group {
+    margin-top: 28px;
+}
+
+.snipforms-submit-btn {
+    display: block;
+    width: 100%;
+    background-color: var(--wp--preset--color--primary, var(--ast-global-color-0, var(--e-global-color-primary, #2563eb)));
+    color: #ffffff;
+    border: none;
+    padding: 14px 24px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: center;
+    transition: opacity 0.2s, transform 0.1s;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.snipforms-submit-btn:hover {
+    opacity: 0.92;
+}
+
+.snipforms-submit-btn:active {
+    transform: scale(0.99);
+}
+
+.snipforms-submit-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+/* Response Alerts */
+.snipforms-response {
+    padding: 14px 18px;
+    margin-bottom: 22px;
+    border-radius: 6px;
+    font-size: 14px;
+    display: none;
+}
+
+.snipforms-response.snipforms-success {
+    display: block;
+    background: #ecfdf5;
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+}
+
+.snipforms-response.snipforms-error {
+    display: block;
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
